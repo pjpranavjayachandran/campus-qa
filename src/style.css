@@ -1,0 +1,130 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Campus Q&A theme: a Reddit-style forum look.
+   Orange = upvote and main actions, blue = downvote and links,
+   light grey page with white cards. */
+
+/* ---------- Base elements ---------- */
+@layer base {
+  body {
+    @apply min-h-screen bg-[#dae0e6] text-[#1c1c1c] antialiased;
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  h1, h2, h3 { @apply font-bold tracking-tight; }
+  h1 { @apply text-3xl leading-tight sm:text-4xl; }
+  h2 { @apply text-xl leading-snug; }
+  h3 { @apply text-lg; }
+  input, select, textarea {
+    @apply mt-1.5 block w-full min-w-0 rounded-lg border border-[#edeff1] bg-[#f6f7f8] px-3.5 py-2.5 font-normal text-[#1c1c1c] transition;
+  }
+  input:hover, select:hover, textarea:hover { @apply border-[#0079d3] bg-white; }
+  input:focus, select:focus, textarea:focus {
+    @apply border-[#0079d3] bg-white outline-none ring-4 ring-[#0079d3]/15;
+  }
+  input[type="search"] { @apply rounded-full pl-5; }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] {
+    @apply border-red-500 ring-4 ring-red-500/10;
+  }
+  label { @apply block text-sm font-semibold text-[#1c1c1c]; }
+  button, a { @apply text-[#0079d3] transition; }
+  button:hover, a:hover { @apply text-[#005ba1]; }
+  button:focus-visible, a:focus-visible {
+    @apply rounded-md outline outline-2 outline-offset-2 outline-[#0079d3];
+  }
+  button:disabled { @apply cursor-not-allowed opacity-50; }
+  /* White top bar that stays at the top while you scroll */
+  header { @apply sticky top-0 z-20 border-b border-[#edeff1] bg-white shadow-sm; }
+  th { @apply border-b-2 border-[#edeff1] py-3 pr-3 text-xs font-bold uppercase tracking-wider text-[#7c7c7c]; }
+  td { @apply border-b border-[#edeff1] py-3 pr-3; }
+  tbody tr:hover { @apply bg-orange-50; }
+}
+
+/* ---------- Reusable classes used by the components ---------- */
+@layer components {
+  /* Page banner, like a community header */
+  .heading {
+    @apply mb-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl p-6 text-white shadow-lg sm:p-8;
+    background: linear-gradient(120deg, #ff4500 0%, #ff8717 55%, #ffb000 100%);
+  }
+  .heading .eyebrow { @apply text-white/85; }
+  .heading .muted { @apply text-white/90; }
+  .heading .primary { @apply bg-white text-[#ff4500] hover:bg-orange-50 hover:text-[#d93a00]; }
+  .eyebrow { @apply text-xs font-bold uppercase tracking-widest text-[#ff4500]; }
+  /* Topic chip, like a community name */
+  .topic { @apply rounded-full bg-[#0079d3]/10 px-2.5 py-0.5 text-xs font-bold text-[#0079d3]; }
+  .topic::before { content: "c/"; }
+  .brand { @apply mr-auto flex items-center gap-2 text-xl font-extrabold text-[#1c1c1c] no-underline; }
+  .brand b { @apply grid h-9 w-9 place-items-center rounded-full bg-[#ff4500] text-lg text-white shadow-md; }
+  nav a {
+    @apply rounded-full px-3.5 py-1.5 text-sm font-semibold text-[#1c1c1c] no-underline hover:bg-[#f6f7f8] hover:text-[#1c1c1c];
+  }
+  nav a.active { @apply bg-orange-50 text-[#ff4500]; }
+  nav a.brand, nav a.brand:hover { @apply bg-transparent px-0; }
+  .account {
+    @apply rounded-full bg-[#ff4500] px-4 py-1.5 text-sm font-bold text-white shadow-sm hover:bg-[#d93a00] hover:text-white;
+  }
+  .panel { @apply rounded-xl border border-[#ccc] bg-white p-4 sm:p-5; }
+  /* Main action button: orange pill */
+  .primary {
+    @apply inline-flex items-center justify-center rounded-full bg-[#ff4500] px-5 py-2.5 text-sm font-bold text-white no-underline shadow-md transition hover:-translate-y-0.5 hover:bg-[#d93a00] hover:text-white hover:shadow-lg;
+  }
+  .primary:disabled { @apply translate-y-0 shadow-none; }
+  .row { @apply flex flex-wrap items-center gap-3 text-sm; }
+  .tab, .badge { @apply inline-flex items-center rounded-full px-4 py-1.5 text-sm; }
+  .tab {
+    @apply bg-white font-bold text-[#7c7c7c] shadow-sm ring-1 ring-[#ccc] hover:bg-[#f6f7f8] hover:text-[#1c1c1c];
+  }
+  .tab.active { @apply bg-[#0079d3] text-white ring-[#0079d3] hover:bg-[#005ba1] hover:text-white; }
+  .badge { @apply px-2.5 py-0.5 text-xs font-bold; }
+  .open { @apply bg-amber-100 text-amber-800; }
+  .done { @apply bg-emerald-500 text-white; }
+  .narrow { @apply mx-auto max-w-3xl space-y-4; }
+  /* Similar questions box and the pinned accepted answer */
+  .suggest { @apply space-y-2 rounded-xl border-2 border-emerald-400 bg-emerald-50 p-5 shadow-sm; }
+  .error { @apply rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700; }
+  .muted { @apply text-[#7c7c7c]; }
+
+  /* Vote arrows: orange up, blue down */
+  .votes { @apply inline-flex items-center gap-1 rounded-full bg-[#f6f7f8] px-1 font-bold; }
+  .votes button { @apply h-9 w-9 rounded-full text-lg font-black text-[#878a8c]; }
+  .votes button:first-child:hover,
+  .votes button:first-child[aria-pressed="true"] { @apply bg-orange-100 text-[#ff4500]; }
+  .votes button:last-child:hover,
+  .votes button:last-child[aria-pressed="true"] { @apply bg-blue-100 text-[#7193ff]; }
+  .toast {
+    @apply fixed bottom-5 right-5 z-30 max-w-[90vw] rounded-xl bg-[#1c1c1c] px-5 py-3 font-semibold text-white shadow-2xl;
+    border-left: 6px solid #ff4500;
+    animation: toast-in 0.25s ease-out;
+  }
+
+  /* QuestionCard: grey vote column on the left, post on the right */
+  .card { @apply flex gap-3 overflow-hidden p-0 transition hover:border-[#898989] hover:shadow-md sm:p-0; }
+  .card > div:last-child { @apply py-3 pr-4 sm:py-4; }
+  .card h2 a { @apply text-[#1c1c1c] no-underline hover:text-[#ff4500]; }
+  .card-solved { @apply border-l-4 border-l-emerald-500; }
+  .score { @apply flex w-12 shrink-0 flex-col items-center bg-[#f8f9fa] pt-4 text-center sm:w-14; }
+  .score::before { content: "▲"; @apply text-lg text-[#ff4500]; }
+  .score::after { content: "▼"; @apply text-lg text-[#7193ff]; }
+  .score strong { @apply text-base font-extrabold; }
+  .score span { @apply sr-only; }
+
+  /* Threaded replies: indented with a coloured line */
+  .thread { @apply ml-3 border-l-2 border-[#ff4500]/30 pl-3 hover:border-[#ff4500] sm:ml-6; }
+  .reply-accepted { @apply border-2 border-emerald-500 bg-emerald-50 shadow-md; }
+  .accept { @apply rounded-full bg-emerald-500 px-3 py-1 font-bold text-white hover:bg-emerald-600 hover:text-white; }
+  .hint { @apply rounded-xl border-2 border-dashed border-[#ffb000] bg-amber-50 p-4 text-sm text-amber-900; }
+  .bar { @apply h-2.5 w-full overflow-hidden rounded-full bg-[#edeff1]; }
+  .bar span {
+    @apply block h-full rounded-full;
+    background: linear-gradient(90deg, #ff4500, #ffb000);
+  }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
